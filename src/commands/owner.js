@@ -17,6 +17,11 @@ export async function handleProfile({ sock, msg, from, sessionManager }) {
   const uptime = formatUptime(process.uptime() * 1000);
   const botPhone = jidToPhone(sock.user?.id || '');
 
+  const voiceLabel =
+    config.elevenLabsApiKey && config.elevenLabsDefaultVoiceId
+      ? 'ElevenLabs (حقيقي 100%)'
+      : 'سلمى (مصرية - مجاني)';
+
   const text =
     `╭───「 *${config.botName}* 」───\n` +
     `│ ◈ *الحالة:* متصل وشغّال ✅\n` +
@@ -24,7 +29,7 @@ export async function handleProfile({ sock, msg, from, sessionManager }) {
     `│ ◈ *الجلسات الشغالة:* ${activeCount} / ${config.maxSessions}\n` +
     `│ ◈ *وقت التشغيل:* ${uptime}\n` +
     `│ ◈ *استهلاك الرام:* ${memUsedMb}MB / ${totalRamMb}MB\n` +
-    `│ ◈ *الصوت الافتراضي:* سلمى (مصرية 100%)\n` +
+    `│ ◈ *الصوت الافتراضي:* ${voiceLabel}\n` +
     `│ ◈ *البادئة:* \`${config.prefix}\`\n` +
     `╰────────────────────`;
 

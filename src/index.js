@@ -4,7 +4,11 @@ import { SessionManager } from './sessionManager.js';
 async function main() {
   console.log(`🚀 تشغيل ${config.botName}...`);
   console.log(`📌 البادئة: ${config.prefix} | الحد الأقصى للجلسات: ${config.maxSessions}`);
-  console.log(`🎙️ الصوت الافتراضي: ${config.defaultVoice} (بنت مصرية 100%)`);
+  const voiceMode =
+    config.elevenLabsApiKey && config.elevenLabsDefaultVoiceId
+      ? 'ElevenLabs (صوت حقيقي 100%)'
+      : `${config.defaultVoice} (مجاني - أضف مفتاح ElevenLabs لصوت حقيقي 100%)`;
+  console.log(`🎙️ الصوت الافتراضي: ${voiceMode}`);
 
   const manager = new SessionManager();
   await manager.init();

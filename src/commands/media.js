@@ -5,7 +5,7 @@ import {
   isOwner,
   unwrapMessage,
 } from '../messageHelper.js';
-import { getCachedMessage, getCachedViewOnce } from '../messageStore.js';
+import { getCachedMessage, getCachedViewOnce, isServerBlockedViewOnce } from '../messageStore.js';
 import {
   convertToMp3,
   convertToStickerWebp,
@@ -37,7 +37,7 @@ export async function handleRevealViewOnce({ sock, msg, from }) {
   }
 
   // 1) Fast path: pre-downloaded view-once buffer cached when the message first arrived
-  const cachedVo = getCachedViewOnce(quoted.stanzaId);
+  const cachedVo = await getCachedViewOnce(quoted.stanzaId);
   if (cachedVo?.buffer?.length) {
     await sock.sendMessage(from, { react: { text: '👁️', key: msg.key } }).catch(() => {});
     if (cachedVo.type === 'image') {
@@ -74,19 +74,13 @@ export async function handleRevealViewOnce({ sock, msg, from }) {
     return;
   }
 
-  // If WhatsApp stripped url & directPath and the message wasn't in cache (e.g. sent before bot started)
+  // If WhatsApp server intentionally withheld view-once media from linked devices
   if (!mediaObj.url && !mediaObj.directPath) {
-    await sock.sendMessage(
-      from,
-      {
-        text:
-          '⚠️ واتساب أخفى بيانات الصورة من الرد لأنها اتبعتت قبل ما البوت يكون شغّال أو اتشافت قبل كده.\n\n' +
-          'خلّي البوت شغّال وجرّب تبعت صورة مرة واحدة *جديدة* ورد عليها بـ *' +
-          config.prefix +
-          'عرض* وهتكشف معاك علطول! ✅',
-      },
-      { quoted: msg }
-    );
+    const blocked = isServerBlockedViewOnce(quoted.stanzaId);
+    const reason = blocked
+      ? '🔒 *واتساب نفسه منع وصول بيانات صورة "المرة الواحدة" للأجهزة المرتبطة (Linked Devices / Web).*\n\nدي حماية أمنية جديدة من سيرفرات واتساب نفسها (مش خطأ في البوت)، علشان كده أي بوت مرتبط بواتساب ويب/Baileys مش يقدر يحمّلها لما واتساب يحجب بياناتها.'
+      : '⚠️ واتساب ما بعتش بيانات الصورة مع الرسالة دي (ممكن تكون اتبعتت قبل تشغيل البوت أو واتساب حجبها عن الأجهزة المرتبطة).';
+    await sock.sendMessage(from, { text: reason }, { quoted: msg });
     return;
   }
 

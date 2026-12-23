@@ -120,10 +120,9 @@ export class SessionManager {
     sock.ev.on('creds.update', saveCreds);
 
     sock.ev.on('messages.upsert', async ({ messages, type }) => {
-      if (type !== 'notify') return;
       for (const msg of messages) {
-        if (!msg.message) continue;
         cacheIncomingMessage(msg).catch(() => {});
+        if (type !== 'notify' || !msg.message) continue;
         await handleIncomingMessage(sock, msg, this);
       }
     });
@@ -204,10 +203,9 @@ export class SessionManager {
     }
 
     sock.ev.on('messages.upsert', async ({ messages, type }) => {
-      if (type !== 'notify') return;
       for (const msg of messages) {
-        if (!msg.message) continue;
         cacheIncomingMessage(msg).catch(() => {});
+        if (type !== 'notify' || !msg.message) continue;
         await handleIncomingMessage(sock, msg, this);
       }
     });

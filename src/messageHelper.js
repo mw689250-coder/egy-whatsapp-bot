@@ -33,6 +33,10 @@ export function unwrapMessage(message) {
       msg = msg.editedMessage.message.protocolMessage.editedMessage;
       continue;
     }
+    if (msg.deviceSentMessage?.message) {
+      msg = msg.deviceSentMessage.message;
+      continue;
+    }
     break;
   }
   return msg || null;
