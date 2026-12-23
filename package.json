@@ -1,0 +1,23 @@
+{
+  "name": "egy-whatsapp-bot",
+  "version": "1.0.0",
+  "description": "بوت واتساب مصري متكامل: ربط أرقام متعدد (.تنصيب)، تحويل نص لريكورد بصوت بنت مصرية وكل الأصوات (.تحويل)، كشف صور المرة الواحدة (.عرض)، ستيكرات وإدارة جروبات وأدوات.",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test:tts": "node src/test-tts.js"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "^7.3.0",
+    "dotenv": "^16.4.7",
+    "msedge-tts": "^2.1.1",
+    "pino": "^9.6.0",
+    "qrcode": "^1.5.4",
+    "qrcode-terminal": "^0.12.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
