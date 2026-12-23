@@ -13,9 +13,12 @@ function parseBool(value, fallback = false) {
   return ['true', '1', 'yes', 'on'].includes(String(value).toLowerCase());
 }
 
+const rawPrefix = process.env.BOT_PREFIX || process.env.PREFIX || '.';
+const safePrefix = rawPrefix.includes('/') || rawPrefix.length > 5 ? '.' : rawPrefix;
+
 export const config = {
   botName: process.env.BOT_NAME || 'يوسف بوت',
-  prefix: process.env.PREFIX || '.',
+  prefix: safePrefix,
   ownerNumbers: parseList(process.env.OWNER_NUMBERS || '201000000000'),
   maxSessions: Math.max(1, Number.parseInt(process.env.MAX_SESSIONS || '3100', 10) || 3100),
   mainBotPhone: (process.env.MAIN_BOT_PHONE || '').replace(/[^\d]/g, ''),
