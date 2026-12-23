@@ -111,6 +111,7 @@ export async function handleConvert({ sock, msg, from, argsText }) {
     pitch: selectedVoice.pitch || '+0Hz',
     rate: selectedVoice.rate || '+0%',
     useElevenLabs: useEleven,
+    humanize: !useEleven,
   });
 
   await sock.sendMessage(

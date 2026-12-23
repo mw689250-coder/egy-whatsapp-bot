@@ -1,4 +1,4 @@
-# بوت واتساب مصري متكامل (يوسف بوت)
+# بوت واتساب مصري متكامل (صاصا بوت)
 
 بوت واتساب مبني على **Node.js** + **`@whiskeysockets/baileys` v7** + **Microsoft Edge Neural TTS** (مجاني 100% بدون API Key) + **`ffmpeg`**.
 

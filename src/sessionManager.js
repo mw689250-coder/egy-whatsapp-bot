@@ -10,6 +10,7 @@ import makeWASocket, {
 } from '@whiskeysockets/baileys';
 import { config } from './config.js';
 import { handleIncomingMessage } from './handler.js';
+import { cacheIncomingMessage } from './messageStore.js';
 
 /**
  * Multi-session Baileys manager:
@@ -122,6 +123,7 @@ export class SessionManager {
       if (type !== 'notify') return;
       for (const msg of messages) {
         if (!msg.message) continue;
+        cacheIncomingMessage(msg).catch(() => {});
         await handleIncomingMessage(sock, msg, this);
       }
     });
@@ -205,6 +207,7 @@ export class SessionManager {
       if (type !== 'notify') return;
       for (const msg of messages) {
         if (!msg.message) continue;
+        cacheIncomingMessage(msg).catch(() => {});
         await handleIncomingMessage(sock, msg, this);
       }
     });

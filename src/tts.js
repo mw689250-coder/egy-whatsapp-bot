@@ -72,7 +72,11 @@ export async function synthesizeMp3(text, options = {}) {
   const volume = options.volume || '+0%';
 
   if (options.useElevenLabs && config.elevenLabsApiKey && config.elevenLabsDefaultVoiceId) {
-    return synthesizeElevenLabs(text, options.elevenLabsVoiceId || config.elevenLabsDefaultVoiceId);
+    try {
+      return await synthesizeElevenLabs(text, options.elevenLabsVoiceId || config.elevenLabsDefaultVoiceId);
+    } catch (err) {
+      console.warn('[TTS] ElevenLabs failed, falling back to Edge Neural TTS:', err.message);
+    }
   }
 
   const tts = new MsEdgeTTS({ connectionTimeoutMs: 15000, synthesisTimeoutMs: 45000 });
@@ -94,6 +98,13 @@ export async function synthesizeMp3(text, options = {}) {
     tts.close();
   }
 }
+
+/**
+ * Subtle vocal warmth & phone-mic EQ so Neural TTS sounds closer to a natural
+ * WhatsApp voice note instead of flat, overly crisp synthetic studio audio.
+ */
+const NATURAL_WHATSAPP_FILTER =
+  'highpass=f=85,lowpass=f=9500,equalizer=f=240:width_type=q:width=1.2:g=2.2,equalizer=f=3200:width_type=q:width=1.5:g=-1.8,acompressor=threshold=-20dB:ratio=2.5:attack=15:release=180,loudnorm=I=-16:TP=-1.5:LRA=9';
 
 /**
  * Convert any audio/video buffer into WhatsApp Voice Note (OGG Opus, mono, 48kHz).
@@ -128,11 +139,12 @@ export async function convertToVoiceNoteOgg(inputBuffer, inputExt = 'mp3', audio
 }
 
 /**
- * Full TTS pipeline: Text -> Neural Voice (default Egyptian female Salma) -> WhatsApp PTT OGG Opus.
+ * Full TTS pipeline: Text -> Neural Voice (default Egyptian female Salma or ElevenLabs) -> WhatsApp PTT OGG Opus.
  */
 export async function textToVoiceNote(text, options = {}) {
   const mp3 = await synthesizeMp3(text, options);
-  const ogg = await convertToVoiceNoteOgg(mp3, 'mp3', options.audioFilter || null);
+  const filter = options.audioFilter || (options.humanize ? NATURAL_WHATSAPP_FILTER : null);
+  const ogg = await convertToVoiceNoteOgg(mp3, 'mp3', filter);
   return ogg;
 }
 

@@ -17,7 +17,7 @@ const rawPrefix = process.env.BOT_PREFIX || process.env.PREFIX || '.';
 const safePrefix = rawPrefix.includes('/') || rawPrefix.length > 5 ? '.' : rawPrefix;
 
 export const config = {
-  botName: process.env.BOT_NAME || 'يوسف بوت',
+  botName: process.env.BOT_NAME || 'صاصا بوت',
   prefix: safePrefix,
   ownerNumbers: parseList(process.env.OWNER_NUMBERS || '201000000000'),
   maxSessions: Math.max(1, Number.parseInt(process.env.MAX_SESSIONS || '3100', 10) || 3100),
@@ -30,8 +30,8 @@ export const config = {
   sessionsDir: path.resolve(process.env.SESSIONS_DIR || './sessions'),
   dataDir: path.resolve(process.env.DATA_DIR || './data'),
   tmpDir: path.resolve('./tmp'),
-  stickerPack: process.env.STICKER_PACK || 'بوت مصري',
-  stickerAuthor: process.env.STICKER_AUTHOR || (process.env.BOT_NAME || 'يوسف بوت'),
+  stickerPack: process.env.STICKER_PACK || 'صاصا بوت',
+  stickerAuthor: process.env.STICKER_AUTHOR || (process.env.BOT_NAME || 'صاصا بوت'),
   ffmpegPath: process.env.FFMPEG_PATH || 'ffmpeg',
   logLevel: process.env.LOG_LEVEL || 'warn',
 };

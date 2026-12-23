@@ -161,7 +161,7 @@ export async function handleTranslate({ sock, msg, from, argsText }) {
 export async function handleDecorate({ sock, msg, from, argsText }) {
   const txt = argsText.trim();
   if (!txt) {
-    await sock.sendMessage(from, { text: `✨ مثال: *${config.prefix}زخرفة يوسف*` }, { quoted: msg });
+    await sock.sendMessage(from, { text: `✨ مثال: *${config.prefix}زخرفة صاصا*` }, { quoted: msg });
     return;
   }
 

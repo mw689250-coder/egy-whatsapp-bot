@@ -5,6 +5,7 @@ import {
   isOwner,
   unwrapMessage,
 } from '../messageHelper.js';
+import { getCachedMessage, getCachedViewOnce } from '../messageStore.js';
 import {
   convertToMp3,
   convertToStickerWebp,
@@ -14,8 +15,8 @@ import {
 
 /**
  * `.عرض` (و `.كشف`) — Reveal a view-once photo, video, or voice note immediately!
- * Supports both legacy wrapper messages (`viewOnceMessage` / `viewOnceMessageV2` / `viewOnceMessageV2Extension`)
- * and WhatsApp's newer direct `viewOnce: true` flag.
+ * Handles WhatsApp's stripped `quotedMessage` metadata by using our in-memory
+ * view-once cache (`messageStore.js`) captured when the message arrived.
  */
 export async function handleRevealViewOnce({ sock, msg, from }) {
   if (config.viewOnceOwnerOnly && !isOwner(msg, sock)) {
@@ -35,15 +36,55 @@ export async function handleRevealViewOnce({ sock, msg, from }) {
     return;
   }
 
-  const inner = quoted.message;
+  // 1) Fast path: pre-downloaded view-once buffer cached when the message first arrived
+  const cachedVo = getCachedViewOnce(quoted.stanzaId);
+  if (cachedVo?.buffer?.length) {
+    await sock.sendMessage(from, { react: { text: '👁️', key: msg.key } }).catch(() => {});
+    if (cachedVo.type === 'image') {
+      const caption = cachedVo.caption ? `👁️ *تم كشف الصورة:*\n${cachedVo.caption}` : '👁️ *تم كشف الصورة*';
+      await sock.sendMessage(from, { image: cachedVo.buffer, caption }, { quoted: msg });
+    } else if (cachedVo.type === 'video') {
+      const caption = cachedVo.caption ? `👁️ *تم كشف الفيديو:*\n${cachedVo.caption}` : '👁️ *تم كشف الفيديو*';
+      await sock.sendMessage(from, { video: cachedVo.buffer, caption }, { quoted: msg });
+    } else if (cachedVo.type === 'audio') {
+      await sock.sendMessage(
+        from,
+        { audio: cachedVo.buffer, mimetype: cachedVo.mimetype, ptt: cachedVo.ptt },
+        { quoted: msg }
+      );
+    }
+    await sock.sendMessage(from, { react: { text: '✅', key: msg.key } }).catch(() => {});
+    return;
+  }
+
+  // 2) Fallback: check full unstripped message stored in messageCache, else quoted.message
+  const cachedRaw = getCachedMessage(quoted.stanzaId);
+  const inner = (cachedRaw ? unwrapMessage(cachedRaw) : null) || quoted.message;
   const imgMsg = inner?.imageMessage;
   const vidMsg = inner?.videoMessage;
   const audMsg = inner?.audioMessage;
+  const mediaObj = imgMsg || vidMsg || audMsg;
 
-  if (!imgMsg && !vidMsg && !audMsg) {
+  if (!mediaObj) {
     await sock.sendMessage(
       from,
       { text: '⚠️ الرسالة دي مش صورة ولا فيديو ولا ريكورد! اعمل رد على رسالة ميديا.' },
+      { quoted: msg }
+    );
+    return;
+  }
+
+  // If WhatsApp stripped url & directPath and the message wasn't in cache (e.g. sent before bot started)
+  if (!mediaObj.url && !mediaObj.directPath) {
+    await sock.sendMessage(
+      from,
+      {
+        text:
+          '⚠️ واتساب أخفى بيانات الصورة من الرد لأنها اتبعتت قبل ما البوت يكون شغّال أو اتشافت قبل كده.\n\n' +
+          'خلّي البوت شغّال وجرّب تبعت صورة مرة واحدة *جديدة* ورد عليها بـ *' +
+          config.prefix +
+          'عرض* وهتكشف معاك علطول! ✅',
+      },
       { quoted: msg }
     );
     return;

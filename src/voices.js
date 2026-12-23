@@ -12,7 +12,7 @@ export const VOICE_PRESETS = [
     category: 'مصر 🇪🇬',
     gender: 'أنثى',
     pitch: '+0Hz',
-    rate: '+0%',
+    rate: '+3%',
   },
   {
     id: 'ناعمة',
